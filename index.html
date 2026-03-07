@@ -1,108 +1,99 @@
 <!DOCTYPE html>
-
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Doby Temp Mail</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins;}
-body{
-  min-height:100vh;display:flex;justify-content:center;align-items:center;
-  background:linear-gradient(135deg,#6366f1,#9333ea);
-  transition:.4s;color:white;
-}
-.dark{background:#0f172a;}
-.container{
-  width:95%;max-width:900px;
-  background:rgba(255,255,255,.12);
-  backdrop-filter:blur(20px);
-  padding:25px;
-  border-radius:20px;
-  box-shadow:0 20px 50px rgba(0,0,0,.3);
-}
-.logo{font-size:32px;font-weight:700;text-align:center;margin-bottom:15px;animation:float 3s infinite ease-in-out;}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-h1{text-align:center;margin-bottom:15px;}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px;}
-input,select{flex:1;padding:14px;border:none;border-radius:12px;font-size:16px;}
-button{
-  border:none;padding:12px 16px;border-radius:12px;font-weight:600;color:white;
-  position:relative;overflow:hidden;cursor:pointer;transition:.25s;
-}
-button:hover{transform:translateY(-3px);}
-.copy{background:#22c55e}
-.refresh{background:#3b82f6}
-.new{background:#ef4444}
-.timer{margin-bottom:10px;font-size:14px;}
-.inbox{background:white;color:black;border-radius:12px;padding:15px;max-height:250px;overflow:auto;transition:all .3s;}
-.dark .inbox{background:#1e293b;color:white;}
-.mail{padding:10px;border-bottom:1px solid #ddd;cursor:pointer;transition:.2s;}
-.mail:hover{background:#f1f5f9;}
-.dark .mail:hover{background:#334155;}
-.message{margin-top:15px;background:white;color:black;padding:15px;border-radius:12px;min-height:120px;transition:all .3s;}
-.dark .message{background:#1e293b;color:white;}
-.toast{position:fixed;bottom:20px;right:20px;background:black;color:white;padding:12px 18px;border-radius:10px;opacity:0;transition:.4s;z-index:1000;}
-.show{opacity:1;}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FB Ads Master | صانع إعلانات فيسبوك</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background: #050505; color: white; }
+        .fb-blue { background: #1877F2; }
+        .card { background: #18191a; border: 1px solid #3a3b3c; }
+    </style>
 </head>
-<body>
-<div class="container">
-  <div class="logo">📨 Doby Temp Mail</div>
-  <div class="row">
-    <input id="email" readonly>
-    <select id="domain">
-      <option>1secmail.com</option>
-      <option>1secmail.org</option>
-      <option>1secmail.net</option>
-      <option>esiix.com</option>
-      <option>wwjmp.com</option>
-    </select>
-    <button class="copy" onclick="copyEmail(event)">Copy</button>
-    <button class="refresh" onclick="loadInbox(event)">Refresh</button>
-    <button class="new" onclick="newEmail(event)">New</button>
-  </div>
-  <div class="timer">Email Age: <span id="age">0</span> sec</div>
-  <div class="inbox" id="inbox">No messages</div>
-  <div class="message" id="message">Select message</div>
-</div>
-<div class="toast" id="toast">Copied!</div>
+<body class="p-6 min-h-screen">
 
-<script>
-let email,login,domain,startTime,lastCount=0;
-function generateEmail(){
-  login="doby"+Math.floor(Math.random()*999999);
-  domain=document.getElementById("domain").value;
-  email=login+"@"+domain;
-  startTime=Date.now();
-  localStorage.setItem("email",email);
-  localStorage.setItem("time",startTime);
-}
-function loadSaved(){
-  let saved=localStorage.getItem("email");
-  if(saved){
-    email=saved;
-    login=email.split("@")[0];
-    domain=email.split("@")[1];
-    document.getElementById("domain").value=domain;
-    startTime=parseInt(localStorage.getItem("time"));
-  }else generateEmail();
-  document.getElementById("email").value=email;
-  loadInbox();
-}
-function newEmail(e){ripple(e);generateEmail();document.getElementById("email").value=email;loadInbox();}
-function copyEmail(e){ripple(e);navigator.clipboard.writeText(email);showToast("Email Copied");}
-function showToast(t){let toast=document.getElementById("toast");toast.innerText=t;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2000);}
-function updateTimer(){document.getElementById("age").innerText=Math.floor((Date.now()-startTime)/1000);}
-async function loadInbox(e){if(e) ripple(e);let res=await fetch(`https://www.1secmail.com/api/v1/?action=getMessages&login=${login}&domain=${domain}`);let data=await res.json();let box=document.getElementById("inbox");box.innerHTML="";if(data.length>lastCount && Notification.permission==="granted") new Notification("New Email Received");lastCount=data.length;if(data.length==0){box.innerHTML="No messages";return;}data.forEach(m=>{let div=document.createElement("div");div.className="mail";div.innerHTML="<b>"+m.from+"</b><br>"+m.subject;div.onclick=()=>readMail(m.id);box.appendChild(div);});}
-async function readMail(id){let res=await fetch(`https://www.1secmail.com/api/v1/?action=readMessage&login=${login}&domain=${domain}&id=${id}`);let mail=await res.json();document.getElementById("message").innerHTML=`<b>From:</b> ${mail.from}<br><b>Subject:</b> ${mail.subject}<hr>${mail.htmlBody||mail.textBody}`;}
-function ripple(e){const circle=document.createElement("span");const diameter=Math.max(e.target.clientWidth,e.target.clientHeight);circle.style.width=circle.style.height=diameter+"px";circle.style.left=e.offsetX-diameter/2+"px";circle.style.top=e.offsetY-diameter/2+"px";circle.style.position="absolute";circle.style.background="rgba(255,255,255,.5)";circle.style.borderRadius="50%";circle.style.transform="scale(0)";circle.style.pointerEvents="none";circle.style.animation="ripple 0.6s linear";e.target.appendChild(circle);setTimeout(()=>circle.remove(),600);}
-loadSaved();setInterval(loadInbox,4000);setInterval(updateTimer,1000);
-if("Notification" in window){Notification.requestPermission();}
-</script>
+    <div class="max-w-2xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold mb-2">FB <span class="text-blue-500">Ads</span> Builder</h1>
+            <p class="text-gray-400">جهز إعلان شركتك في ثوانٍ وانشره مجاناً</p>
+        </header>
 
-<style>@keyframes ripple{to{transform:scale(4);opacity:0;}}</style>
+        <div class="card p-6 rounded-2xl shadow-xl">
+            <div class="mb-6">
+                <label class="block mb-2 font-bold text-gray-300">نوع العرض:</label>
+                <select id="adType" class="w-full bg-zinc-800 p-3 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-600">
+                    <option value="offer">🔥 عرض خصم ولفترة محدودة</option>
+                    <option value="new">🆕 وصول تشكيلة جديدة</option>
+                    <option value="service">🛠️ إعلان عن خدمة معينة</option>
+                </select>
+            </div>
 
+            <div class="mb-6">
+                <label class="block mb-2 font-bold text-gray-300">اسم المنتج أو الخدمة:</label>
+                <input id="productName" type="text" placeholder="مثلاً: كورس التسويق، طقم صيفي..." class="w-full bg-zinc-800 p-3 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-600">
+            </div>
+
+            <div class="mb-6">
+                <label class="block mb-2 font-bold text-gray-300">السعر (اختياري):</label>
+                <input id="price" type="text" placeholder="مثلاً: 299 جنيه بدلاً من 500" class="w-full bg-zinc-800 p-3 rounded-xl border-none outline-none focus:ring-2 focus:ring-blue-600">
+            </div>
+
+            <button onclick="generateAd()" class="w-full fb-blue hover:bg-blue-600 py-4 rounded-xl font-bold text-lg transition-all mb-6">
+                توليد نص الإعلان ✨
+            </button>
+
+            <div id="resultArea" class="hidden animate-pulse">
+                <label class="block mb-2 font-bold text-green-400">النص الجاهز للنشر:</label>
+                <textarea id="finalAd" rows="8" class="w-full bg-zinc-900 p-4 rounded-xl border border-zinc-700 text-gray-200 mb-4"></textarea>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="copyAd()" class="bg-gray-700 hover:bg-gray-600 py-3 rounded-lg font-bold transition">
+                        نسخ النص 📋
+                    </button>
+                    <button onclick="goToFB()" class="fb-blue hover:bg-blue-600 py-3 rounded-lg font-bold transition">
+                        نشر على فيسبوك 🔵
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateAd() {
+            const type = document.getElementById('adType').value;
+            const name = document.getElementById('productName').value;
+            const price = document.getElementById('price').value;
+            const resultArea = document.getElementById('resultArea');
+            const finalAd = document.getElementById('finalAd');
+
+            if(!name) return alert("من فضلك اكتب اسم المنتج");
+
+            let text = "";
+            if(type === 'offer') {
+                text = `📢 الحق العرض الجبار من شركتنا! \n\n✨ بخصوص ${name} متاح الآن بأفضل جودة.\n💰 السعر: ${price} جنيه فقط لفترة محدودة! \n\n📍 اطلب دلوقتي قبل نفاذ الكمية \n🚀 شحن سريع لجميع المحافظات \n#عرض_خاص #تخفيضات`;
+            } else if(type === 'new') {
+                text = `🆕 وصلنا حديثاً! \n\nالآن في فروعنا ${name} بشكلها الجديد وتصميمها العصري. \n\nاشترِ الآن وتمتع بالتميز 🌟 \n💬 للتواصل ابعتولنا رسالة على الصفحة.\n#جديد #موديل_2024`;
+            } else {
+                text = `🛠️ محتاج خدمة ${name} احترافية؟ \n\nإحنا هنا عشان نساعدك بأعلى جودة وأقل سعر في مصر 🇪🇬 \nسعر الخدمة: ${price} \n\n📞 تواصل معنا الآن للحجز والاستفسار.\n#خدمات_احترافية #مصر`;
+            }
+
+            finalAd.value = text;
+            resultArea.classList.remove('hidden');
+            resultArea.classList.remove('animate-pulse');
+        }
+
+        function copyAd() {
+            const copyText = document.getElementById("finalAd");
+            copyText.select();
+            document.execCommand("copy");
+            alert("تم نسخ النص! تقدر تنزله في أي جروب دلوقتي.");
+        }
+
+        function goToFB() {
+            window.open('https://www.facebook.com/groups/feed/', '_blank');
+        }
+    </script>
 </body>
 </html>
